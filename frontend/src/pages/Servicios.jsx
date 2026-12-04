@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Building2, GraduationCap, ArrowRight } from 'lucide-react';
+import { Building2, GraduationCap, HeartPulse, ArrowRight } from 'lucide-react';
 
 const Servicios = () => {
   const services = [
@@ -19,7 +19,8 @@ const Servicios = () => {
       benefits: ['Primeros auxilios', 'Reanimación cardiopulmonar y soporte vital básico', 'Uso de desfibriladores', 'Formación adaptada a cada organización'],
       image: '/images/photo-1503676260728-1c00da094a0b.jpg',
       link: '/formacion-sanitaria'
-    }
+    },
+    { icon: HeartPulse, title: 'DEA y cardioprotección', description: 'Valoración de soluciones de cardioprotección para empresas.', benefits: ['Equipos DEA', 'Instalación y señalización', 'Mantenimiento', 'Formación'], image: '/images/dea-cardioproteccion.svg', link: '/dea-cardioproteccion' }
   ];
 
   return (
@@ -27,7 +28,7 @@ const Servicios = () => {
       <section className="bg-gradient-to-br from-[#005EB8] to-[#327BBD] text-white py-20">
         <div className="max-w-4xl mx-auto px-6 lg:px-8 text-center">
           <h1 className="text-4xl lg:text-5xl font-bold mb-6" data-testid="page-title">Nuestros Servicios</h1>
-          <p className="text-xl opacity-90">Información sobre enfermería presencial para organizaciones y formación sanitaria empresarial, sujeta a valoración y confirmación de alcance</p>
+          <p className="text-xl opacity-90">Información sobre enfermería presencial para organizaciones formación sanitaria empresarial y cardioprotección, sujeta a valoración y confirmación de alcance</p>
         </div>
       </section>
 
