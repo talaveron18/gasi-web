@@ -32,6 +32,7 @@ const Navbar = () => {
                 <DropdownMenuItem asChild><Link to="/servicios" className="w-full" data-testid="nav-services-overview">Todos los Servicios</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link to="/cobertura-sanitaria" className="w-full" data-testid="nav-coverage">Asistencia Sanitaria Integral</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link to="/formacion-sanitaria" className="w-full" data-testid="nav-training">Formación Sanitaria</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link to="/dea-cardioproteccion" className="w-full" data-testid="nav-dea">DEA y cardioprotección</Link></DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <Link to="/sectores" data-testid="nav-sectors" className={`inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005EB8] ${isActive('/sectores') ? 'text-[#005EB8] font-semibold' : 'text-[#0F172A]'}`}>Sectores</Link>
@@ -49,6 +50,7 @@ const Navbar = () => {
           <Link to="/" onClick={() => setIsOpen(false)} className="inline-flex items-center rounded-md px-4 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005EB8] w-full justify-start">Inicio</Link>
           <Link to="/quienes-somos" onClick={() => setIsOpen(false)} className="inline-flex items-center rounded-md px-4 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005EB8] w-full justify-start">Quiénes Somos</Link>
           <Link to="/servicios" onClick={() => setIsOpen(false)} className="inline-flex items-center rounded-md px-4 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005EB8] w-full justify-start">Servicios</Link>
+          <Link to="/dea-cardioproteccion" onClick={() => setIsOpen(false)} className="px-4 py-2 text-sm font-medium">DEA y cardioprotección</Link>
           <Link to="/sectores" onClick={() => setIsOpen(false)} className="inline-flex items-center rounded-md px-4 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005EB8] w-full justify-start">Sectores</Link>
           <Link to="/contacto" onClick={() => setIsOpen(false)} className="inline-flex items-center rounded-md px-4 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005EB8] w-full justify-start">Contacto</Link>
           <Link to="/acceso" onClick={() => setIsOpen(false)} data-testid="mobile-access-link" className="inline-flex items-center rounded-md px-4 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005EB8] w-full justify-start bg-[#005EB8] text-white">Acceder</Link>
