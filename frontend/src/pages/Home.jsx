@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Building2, GraduationCap, CheckCircle, Users, Clock } from 'lucide-react';
+import { ArrowRight, Building2, GraduationCap, HeartPulse, CheckCircle, Users, Clock } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 
 const Home = () => {
@@ -18,6 +18,13 @@ const Home = () => {
       description: 'Primeros auxilios, reanimación cardiopulmonar, soporte vital básico y uso de desfibriladores para equipos de trabajo.',
       image: "/images/photo-1503676260728-1c00da094a0b.jpg",
       link: '/formacion-sanitaria'
+    },
+    {
+      icon: <HeartPulse className="w-12 h-12 text-[#005EB8]" />,
+      title: 'DEA y cardioprotección',
+      description: 'Soluciones de desfibrilación externa automatizada para empresas: valoración de equipos, instalación, mantenimiento y formación según las necesidades del centro.',
+      image: '/images/dea-cardioproteccion.svg',
+      link: '/dea-cardioproteccion'
     }
   ];
 
@@ -50,8 +57,8 @@ const Home = () => {
 
       <section className="py-20 lg:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="text-center mb-16"><h2 className="text-3xl lg:text-4xl font-bold text-[#0F172A] mb-4" data-testid="services-section-title">Nuestras soluciones</h2><p className="text-lg text-[#64748B] max-w-2xl mx-auto">Asistencia sanitaria para empresas como actividad principal y formación práctica en emergencias como línea complementaria.</p></div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          <div className="text-center mb-16"><h2 className="text-3xl lg:text-4xl font-bold text-[#0F172A] mb-4" data-testid="services-section-title">Nuestras soluciones</h2><p className="text-lg text-[#64748B] max-w-2xl mx-auto">Asistencia sanitaria para empresas como actividad principal junto con formación sanitaria y soluciones de cardioprotección.</p></div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
             {services.map((service, index) => (<Link to={service.link} key={index} className="group" data-testid={`service-card-${index}`}><Card className="h-full hover-lift border-2 border-transparent hover:border-[#005EB8] transition-all"><div className="h-48 overflow-hidden rounded-t-lg bg-[#EAF4FC]"><img src={service.image} alt={service.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" /></div><CardContent className="p-6"><div className="mb-4">{service.icon}</div><h3 className="text-xl font-bold text-[#0F172A] mb-3 group-hover:text-[#005EB8] transition-colors">{service.title}</h3><p className="text-[#64748B] mb-4">{service.description}</p><div className="flex items-center text-[#005EB8] font-semibold group-hover:translate-x-2 transition-transform">Más información <ArrowRight className="ml-2 w-4 h-4" /></div></CardContent></Card></Link>))}
           </div>
         </div>
