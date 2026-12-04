@@ -1,0 +1,8 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+export default function DeaCardioproteccion() {
+  return <div data-testid="dea-page">
+    <section className="bg-[#005EB8] text-white py-20"><div className="max-w-4xl mx-auto px-6 text-center"><h1 className="text-4xl font-bold mb-6">DEA y cardioprotección para empresas</h1><p className="text-xl">Soluciones adaptadas a las necesidades de cada centro de trabajo.</p></div></section>
+    <section className="max-w-6xl mx-auto px-6 py-16"><img src="/images/dea-cardioproteccion.svg" alt="Ilustración de un desfibrilador externo automatizado" className="w-full max-w-xl mx-auto rounded-xl mb-10"/><h2 className="text-3xl font-bold mb-6">Espacios cardioprotegidos</h2><div className="grid md:grid-cols-2 gap-6 mb-10">{[['Equipos DEA','Valoración de las necesidades y selección del equipo adecuado.'],['Instalación y señalización','Estudio de ubicación, accesibilidad y requisitos aplicables.'],['Mantenimiento','Consulta sobre revisiones, consumibles y seguimiento del equipo.'],['Formación','Preparación de los equipos de trabajo en reanimación cardiopulmonar y uso del DEA.']].map(([title,description])=><article key={title} className="border rounded-xl p-6"><h3 className="text-xl font-bold mb-3">{title}</h3><p>{description}</p></article>)}</div><p className="mb-6">El alcance, la disponibilidad y los requisitos autonómicos se confirmarán antes de contratar.</p><Link to="/contacto" className="inline-flex rounded-md bg-[#005EB8] text-white px-6 py-3 font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#005EB8]">Solicitar presupuesto</Link></section>
+  </div>;
+}
