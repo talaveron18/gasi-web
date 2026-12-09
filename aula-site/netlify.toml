@@ -1,4 +1,4 @@
-# Dedicated private Aula Virtual site; NOT the commercial GASI site.
+# Synthetic Aula app-auth pilot only; no commercial, clinical or original Aula deployment.
 # Use this file as the Netlify package-directory config for the separate
 # authenticated LMS. No clinical functions or demo credentials are included.
 [build]
@@ -37,6 +37,7 @@
   [headers.values]
     Cache-Control = "no-store"
     X-Content-Type-Options = "nosniff"
+    X-Robots-Tag = "noindex, nofollow, noarchive"
     Referrer-Policy = "strict-origin"
     X-Frame-Options = "DENY"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
