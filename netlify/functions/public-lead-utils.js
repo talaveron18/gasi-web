@@ -3,6 +3,7 @@ const PHONE_RE=/^[+()\d\s.-]{7,20}$/;
 const SERVICES=new Set([
   "Enfermería presencial",
   "Formación sanitaria",
+  "DEA y mantenimiento",
   "Otro"
 ]);
 

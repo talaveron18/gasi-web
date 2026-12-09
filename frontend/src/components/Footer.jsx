@@ -17,6 +17,7 @@ const Footer = () => {
             <ul className="space-y-2 text-sm">
               <li><Link to="/cobertura-sanitaria" className="text-gray-400 hover:text-white transition-colors">Enfermería presencial para organizaciones</Link></li>
               <li><Link to="/formacion-sanitaria" className="text-gray-400 hover:text-white transition-colors">Formación Sanitaria</Link></li>
+              <li><Link to="/dea-cardioproteccion" className="text-gray-400 hover:text-white transition-colors">DEA y cardioprotección</Link></li>
             </ul>
           </div>
           <div>

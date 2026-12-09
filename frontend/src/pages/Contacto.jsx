@@ -6,13 +6,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 const Contacto = () => {
+  const [params] = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [submissionStatus, setSubmissionStatus] = useState(null);
   const [formData, setFormData] = useState({
-    name: '', company: '', email: '', phone: '', employee_count: '', service_type: '', message: '', website: '', accepts_privacy: false
+    name: '', company: '', email: '', phone: '', employee_count: '', service_type: params.get('servicio') === 'dea' ? 'DEA y mantenimiento' : '', message: '', website: '', accepts_privacy: false
   });
 
   const handleSubmit = async (e) => {
@@ -27,7 +28,7 @@ const Contacto = () => {
       const response = await fetch('/.netlify/functions/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formData) });
       let result = {};
       try { result = await response.json(); } catch { result = {}; }
-      if (!response.ok) {
+      if (!response.ok || !['sent', 'accepted'].includes(result.message)) {
         const friendlyErrors = {
           missing_fields: 'Revise los campos obligatorios.', invalid_email: 'Revise el correo electrónico.', invalid_phone: 'Revise el teléfono.',
           invalid_employee_count: 'Revise el número aproximado de trabajadores.', invalid_service: 'Seleccione un servicio válido.',
@@ -59,7 +60,7 @@ const Contacto = () => {
           <div><Label htmlFor="email">Email *</Label><Input id="email" type="email" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} required data-testid="contact-email-input" /></div>
           <div><Label htmlFor="phone">Teléfono *</Label><Input id="phone" type="tel" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} required data-testid="contact-phone-input" /></div>
           <div><Label htmlFor="employee_count">Número aproximado de trabajadores</Label><Input id="employee_count" value={formData.employee_count} onChange={(e) => setFormData({...formData, employee_count: e.target.value})} placeholder="Ej: 50-100" data-testid="contact-employees-input" /></div>
-          <div><Label htmlFor="service_type">Necesidad de interés *</Label><select id="service_type" value={formData.service_type} onChange={(e) => setFormData({...formData, service_type: e.target.value})} required className="w-full px-3 py-2 border rounded-md" data-testid="contact-service-select"><option value="">Seleccione una opción</option><option value="Enfermería presencial">Enfermería presencial</option><option value="Formación sanitaria">Formación sanitaria</option><option value="Otro">Otra necesidad / consulta</option></select></div>
+          <div><Label htmlFor="service_type">Necesidad de interés *</Label><select id="service_type" value={formData.service_type} onChange={(e) => setFormData({...formData, service_type: e.target.value})} required className="w-full px-3 py-2 border rounded-md" data-testid="contact-service-select"><option value="">Seleccione una opción</option><option value="Enfermería presencial">Enfermería presencial</option><option value="Formación sanitaria">Formación sanitaria</option><option value="DEA y mantenimiento">DEA y mantenimiento</option><option value="Otro">Otra necesidad / consulta</option></select></div>
           <div><Label htmlFor="message">Mensaje *</Label><Textarea id="message" value={formData.message} onChange={(e) => setFormData({...formData, message: e.target.value})} required rows={4} placeholder="Describa únicamente su necesidad comercial, sin datos clínicos ni de salud" data-testid="contact-message-input" /></div>
           <div className="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true"><Label htmlFor="website">Sitio web</Label><Input id="website" name="website" tabIndex={-1} autoComplete="off" value={formData.website} onChange={(e) => setFormData({...formData, website: e.target.value})} /></div>
           <div className="flex items-start gap-2"><Checkbox id="privacy" checked={formData.accepts_privacy} onCheckedChange={(checked) => setFormData({...formData, accepts_privacy: checked})} data-testid="contact-privacy-checkbox" /><Label htmlFor="privacy" className="text-sm leading-relaxed">Acepto la <Link to="/politica-privacidad" className="text-[#005EB8] hover:underline">política de protección de datos</Link> y autorizo el tratamiento de mis datos para responder a mi consulta *</Label></div>

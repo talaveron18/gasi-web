@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Building2, GraduationCap, ArrowRight } from 'lucide-react';
+import { Building2, GraduationCap, ArrowRight, HeartPulse } from 'lucide-react';
 
 const Servicios = () => {
   const services = [
@@ -19,6 +19,13 @@ const Servicios = () => {
       benefits: ['Primeros auxilios', 'Reanimación cardiopulmonar y soporte vital básico', 'Uso de desfibriladores', 'Formación adaptada a cada organización'],
       image: '/images/photo-1503676260728-1c00da094a0b.jpg',
       link: '/formacion-sanitaria'
+    },
+    {
+      icon: HeartPulse,
+      title: 'DEA y cardioprotección',
+      description: 'Ayudamos a empresas a escoger un desfibrilador y a mantenerlo operativo. El equipo, el mantenimiento y el curso se presupuestan por separado.',
+      benefits: ['Suministro de desfibriladores (DEA)', 'Revisión y mantenimiento de equipos', 'Formación presencial en RCP y DEA'],
+      link: '/dea-cardioproteccion'
     }
   ];
 
@@ -27,7 +34,7 @@ const Servicios = () => {
       <section className="bg-gradient-to-br from-[#005EB8] to-[#327BBD] text-white py-20">
         <div className="max-w-4xl mx-auto px-6 lg:px-8 text-center">
           <h1 className="text-4xl lg:text-5xl font-bold mb-6" data-testid="page-title">Nuestros Servicios</h1>
-          <p className="text-xl opacity-90">Información sobre enfermería presencial para organizaciones y formación sanitaria empresarial, sujeta a valoración y confirmación de alcance</p>
+          <p className="text-xl opacity-90">Enfermería presencial, formación sanitaria y cardioprotección para organizaciones. Cada servicio se concreta según las necesidades del centro.</p>
         </div>
       </section>
 
@@ -48,7 +55,7 @@ const Servicios = () => {
                     </div>
                     <Link to={service.link} className="inline-flex bg-[#005EB8] hover:bg-[#004a92] text-white px-6 py-3 rounded-lg font-semibold items-center gap-2 transition-all hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]" data-testid={`service-cta-${index}`}>Ver más detalles <ArrowRight className="w-5 h-5" aria-hidden="true" /></Link>
                   </div>
-                  <div className="flex-1 w-full"><img src={service.image} alt={service.title} loading="lazy" className="rounded-2xl shadow-xl w-full h-[400px] object-cover" /></div>
+                  <div className="flex-1 w-full">{service.image ? <img src={service.image} alt="" loading="lazy" className="rounded-2xl shadow-xl w-full h-[400px] object-cover" /> : <div className="grid min-h-60 place-items-center rounded-2xl bg-[#005EB8] text-white"><HeartPulse className="h-24 w-24" aria-hidden="true" /></div>}</div>
                 </div>
               );
             })}

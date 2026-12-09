@@ -1,0 +1,72 @@
+.gasi-chat-launcher {
+  --gasito-size: clamp(3.5rem, 6vw, 5.25rem);
+  position: fixed;
+  z-index: 50;
+  right: max(.875rem, env(safe-area-inset-right, 0px));
+  bottom: max(.875rem, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 1.25rem;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.gasi-chat-launcher:focus-visible {
+  outline: 3px solid #fff;
+  box-shadow: 0 0 0 6px #005eb8;
+}
+
+.gasi-chat-launcher__bubble {
+  position: relative;
+  margin-bottom: .8rem;
+  padding: .625rem .8rem;
+  border: 1px solid #b9d8fb;
+  border-radius: .85rem;
+  background: #fff;
+  color: #00386f;
+  box-shadow: 0 4px 14px rgb(15 42 76 / .19);
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.gasi-chat-launcher__bubble::after {
+  position: absolute;
+  top: 50%;
+  right: -.34rem;
+  width: .58rem;
+  height: .58rem;
+  border-top: 1px solid #b9d8fb;
+  border-right: 1px solid #b9d8fb;
+  background: inherit;
+  content: "";
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.gasi-chat-launcher:hover .gasi-chat-launcher__bubble,
+.gasi-chat-launcher:focus-visible .gasi-chat-launcher__bubble {
+  background: #eaf4ff;
+}
+
+.gasi-chat-launcher__mascot {
+  width: var(--gasito-size);
+  aspect-ratio: 88 / 116;
+  background: url('../assets/gasito-mascota.webp') no-repeat 0 0 / 600% 100%;
+  filter: drop-shadow(0 2px 5px rgb(15 42 76 / .25));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gasi-chat-launcher__mascot {
+    animation: gasito-blink .84s steps(6, jump-none) 1.1s 1;
+  }
+
+  @keyframes gasito-blink {
+    from { background-position-x: 0%; }
+    to { background-position-x: 100%; }
+  }
+}

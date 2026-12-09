@@ -1,15 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, ChevronLeft, Mail, MessageCircle, Send, ShieldCheck, X } from 'lucide-react';
+import './ChatbotMascot.css';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^[+()\d\s.-]{7,20}$/;
-const SERVICES = ['Enfermería presencial', 'Formación sanitaria', 'Otro'];
+const SERVICES = ['Enfermería presencial', 'Formación sanitaria', 'Otro', 'DEA y mantenimiento'];
 const TOPICS = [
   { id: 'enfermeria', title: 'Enfermería en empresas', service: SERVICES[0], url: '/cobertura-sanitaria',
     description: 'Estudiamos la presencia de enfermería en instalaciones empresariales y definimos el alcance, los horarios y los medios necesarios. Cada propuesta requiere una valoración previa.' },
   { id: 'formacion', title: 'Formación en RCP y DEA', service: SERVICES[1], url: '/formacion-sanitaria',
     description: 'Formación práctica para organizaciones en primeros auxilios, reanimación cardiopulmonar y uso del desfibrilador. Adaptamos la propuesta al grupo, la ubicación y los objetivos.' },
+  { id: 'dea', title: 'DEA y mantenimiento', service: SERVICES[3], url: '/dea-cardioproteccion',
+    description: 'Ofrecemos suministro y mantenimiento de desfibriladores a organizaciones. El equipo, las revisiones y la formación en RCP y DEA se pueden presupuestar por separado.' },
   { id: 'presupuesto', title: 'Solicitar una propuesta', service: SERVICES[2], url: '/contacto',
     description: 'Para preparar una propuesta necesitamos conocer la empresa, la ubicación, el servicio que buscas y una vía de contacto. No facilitamos precios ni disponibilidad sin comprobar las condiciones.' },
   { id: 'otras', title: 'Otras consultas', service: SERVICES[2], url: '/contacto',
@@ -22,8 +25,10 @@ const assist = (question) => {
     return 'Este asistente no es un canal clínico ni de urgencias. No envíes datos de salud. Ante una urgencia, contacta con el servicio de emergencias correspondiente.';
   if (/precio|tarifa|presupuesto|coste|cu[aá]nto/.test(q))
     return 'El precio depende del servicio, la ubicación, la duración y el número de participantes o el alcance de la cobertura. Podemos estudiar tu caso sin comprometernos a una tarifa antes de revisarlo.';
-  if (/curso|formaci[oó]n|rcp|dea|desfibrilador|primeros auxilios/.test(q))
+  if (/curso|formaci[oó]n|rcp|primeros auxilios/.test(q))
     return TOPICS[1].description;
+  if (/\bdea\b|desfibrilador|cardioprotecci[oó]n/.test(q))
+    return TOPICS.find(topic => topic.id === 'dea').description;
   if (/enfermer|cobertura|asistencia sanitaria|empresa|centro de trabajo/.test(q))
     return TOPICS[0].description;
   if (/horario|disponibilidad|provincia|ciudad|madrid|valencia|murcia|españa/.test(q))
@@ -45,9 +50,14 @@ export default function Chatbot() {
   const [sending, setSending] = useState(false);
   const closeButton = useRef(null);
   const opener = useRef(null);
+  const returnFocus = useRef(false);
 
   useEffect(() => {
     if (open) closeButton.current?.focus();
+    else if (returnFocus.current) {
+      returnFocus.current = false;
+      opener.current?.focus();
+    }
   }, [open]);
   useEffect(() => {
     if (!open) return undefined;
@@ -55,7 +65,7 @@ export default function Chatbot() {
     window.addEventListener('keydown', escape);
     return () => window.removeEventListener('keydown', escape);
   }, [open]);
-  const close = () => { setOpen(false); opener.current?.focus(); };
+  const close = () => { returnFocus.current = true; setOpen(false); };
   const reset = () => { setView('inicio'); setSelected(null); setAsked(null); setQuestion(''); setStatus(''); };
 
   const pick = topic => {
@@ -119,9 +129,11 @@ export default function Chatbot() {
   const startForm = () => { setView('formulario'); setStatus(''); };
 
   return <>
-    {!open && <button ref={opener} type="button" data-testid="chatbot-open-button" aria-label="Abrir asistente GASI"
-      onClick={() => setOpen(true)} className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-[#005EB8] px-4 py-3 text-sm font-semibold text-white shadow-xl hover:bg-[#004a92] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300">
-      <MessageCircle aria-hidden="true" size={21} /><span>¿Te ayudamos?</span>
+    {!open && <button ref={opener} type="button" data-testid="chatbot-open-button"
+      aria-label="¿Te ayudo? Abrir asistente GASI" aria-haspopup="dialog"
+      className="gasi-chat-launcher" onClick={() => setOpen(true)}>
+      <span className="gasi-chat-launcher__bubble">¿Te ayudo?</span>
+      <span className="gasi-chat-launcher__mascot" aria-hidden="true" />
     </button>}
     {open && <section role="dialog" aria-modal="true" aria-labelledby="gasi-assistant-title"
       data-testid="chatbot-window" className="fixed bottom-3 right-3 z-50 flex h-[min(670px,calc(100dvh-1.5rem))] w-[min(430px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
