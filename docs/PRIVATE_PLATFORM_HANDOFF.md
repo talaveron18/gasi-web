@@ -32,3 +32,6 @@ revisar la lista de destinos, no pasar parámetros de redirección.
 
 Prueba de configuración (sin red):
 `node --test netlify/tests/portal-handoff.test.mjs netlify/tests/public-access-gateway-source.test.mjs`.
+
+La rama bajo `work/web-infra-v1-*` activa el CI existente de GitHub; mantener
+`[skip netlify]` en el commit y no abrir PR hasta autorizar una revisión desplegada.
