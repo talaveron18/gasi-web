@@ -11,6 +11,7 @@ const publicFiles = [
   'src/pages/Servicios.jsx',
   'src/pages/CoberturaSanitaria.jsx',
   'src/pages/FormacionSanitaria.jsx',
+  'src/pages/Cardioproteccion.jsx',
   'src/pages/SaludLaboral.jsx',
   'src/pages/Sectores.jsx',
   'src/pages/Contacto.jsx',
@@ -156,7 +157,7 @@ test('salud laboral explica la propuesta con beneficios sin prometer disponibili
 test('hero y tarjeta sanitaria de portada describen únicamente la oferta evaluable', () => {
   const home = read('src/pages/Home.jsx');
   assert.match(home, /Propuestas de enfermería presencial para organizaciones/);
-  assert.match(home, /Estudiamos necesidades de enfermería presencial y formación sanitaria/);
+  assert.match(home, /Estudiamos necesidades de enfermería presencial, formación sanitaria y cardioprotección/);
   assert.match(home, /comprobación de los requisitos aplicables/);
   assert.doesNotMatch(home, /coordinación asistencial|Combinamos atención profesional/i);
 });

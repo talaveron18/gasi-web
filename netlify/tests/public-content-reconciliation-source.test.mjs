@@ -20,6 +20,7 @@ const publicSurfaces = [
   'frontend/src/pages/Servicios.jsx',
   'frontend/src/pages/CoberturaSanitaria.jsx',
   'frontend/src/pages/FormacionSanitaria.jsx',
+  'frontend/src/pages/Cardioproteccion.jsx',
   'frontend/src/pages/SaludLaboral.jsx',
   'frontend/src/pages/Sectores.jsx',
   'frontend/src/pages/Contacto.jsx',
@@ -65,6 +66,7 @@ test('public lead handlers accept only the reconciled commercial service vocabul
     for (const service of expected) assert.ok(source.includes(service), `${file}: missing ${service}`);
     assert.doesNotMatch(source, /Reconocimientos? médicos/i, file);
   }
+  assert.match(read('netlify/functions/public-lead-utils.js'), /DEA y mantenimiento/);
 });
 
 test('all public offer pages name only the current offer and delimit scope', () => {
@@ -124,6 +126,7 @@ test('every directly rendered public route is represented in the reconciliation 
     ['/servicios', 'Servicios'],
     ['/cobertura-sanitaria', 'CoberturaSanitaria'],
     ['/formacion-sanitaria', 'FormacionSanitaria'],
+    ['/dea-cardioproteccion', 'Cardioproteccion'],
     ['/servicios-sanitarios-organizaciones', 'SaludLaboral'],
     ['/sectores', 'Sectores'],
     ['/contacto', 'Contacto'],
