@@ -14,10 +14,21 @@ const json=(v:any,status=200,extra:any={})=>new Response(JSON.stringify(v),{stat
 class HttpError extends Error{status:number;constructor(status:number,message:string){super(message);this.status=status;}}
 const fail=(status:number,message:string):never=>{throw new HttpError(status,message);};
 const env=(name:string)=>String((globalThis as any).Netlify?.env?.get?.(name)||process.env[name]||"");
+const QA_SITE_ID="e2536895-c721-4e27-b86f-38e3f64ed4a7";
+const QA_SITE_NAME="gasi-aula-qa";
+function qaConnectionString(raw:string,expectedHost:string):string|null{
+  try{
+    const url=new URL(raw);
+    if(!["postgres:","postgresql:"].includes(url.protocol)||
+       !expectedHost||url.hostname!==expectedHost||url.pathname!=="/gasi_aula_sandbox"||
+       !url.username||!url.password||!["require","verify-ca","verify-full"].includes(url.searchParams.get("sslmode")||""))return null;
+    return raw;
+  }catch{return null;}
+}
 const dbCache=new Map<string,any>();
 const conn=()=>{
-  const url=env("GASI_AULA_DB_URL");
-  if(!/^postgres(?:ql)?:\/\//.test(url))fail(503,"private_aula_database_not_configured");
+  const url=qaConnectionString(env("GASI_AULA_DB_URL"),env("GASI_AULA_QA_DB_HOST"));
+  if(!url)fail(503,"aula_qa_database_not_configured");
   if(!dbCache.has(url))dbCache.set(url,{pool:new pg.Pool({connectionString:url,max:5,connectionTimeoutMillis:10000,idleTimeoutMillis:30000})});
   return dbCache.get(url);
 };
@@ -130,33 +141,9 @@ async function handle(req:Request){
   originGuard(req);
   if(req.method==="GET"&&path==="/health"){await q("SELECT 1");return json({ok:true});}
   if(req.method==="POST"&&path==="/auth/reset-request"){
-    const data=await body(req),email=normEmail(data.email);
-    const apiKey=env("GASI_AULA_RESEND_API_KEY"),sender=env("GASI_AULA_SENDER_EMAIL");
-    if(!apiKey||!sender)fail(503,"password_recovery_not_configured");
-    const ip=req.headers.get("x-nf-client-connection-ip")||"unknown";
-    const limiter=hash("recovery:"+ip+":"+email);
-    const count=await q("SELECT failures,updated_at FROM aula_login_attempts WHERE key_hash=$1",[limiter]);
-    if(count[0]&&Number(count[0].failures)>=5&&(Date.now()-new Date(count[0].updated_at).getTime())<900000)fail(429,"too_many_requests");
-    await q("INSERT INTO aula_login_attempts(key_hash,failures,updated_at) VALUES($1,1,now()) ON CONFLICT(key_hash) DO UPDATE SET failures=CASE WHEN aula_login_attempts.updated_at<now()-INTERVAL '15 minutes' THEN 1 ELSE aula_login_attempts.failures+1 END,updated_at=now()",[limiter]);
-    const rows=await q("SELECT id FROM aula_users WHERE email=$1 AND active=TRUE",[email]);
-    if(rows.length){
-      const token=crypto.randomBytes(32).toString("base64url");
-      const inserted=await q("INSERT INTO aula_password_resets(user_id,token_hash,expires_at) VALUES($1,$2,now()+INTERVAL '30 minutes') RETURNING id",[rows[0].id,hash(token)]);
-      const link=new URL("/aula/recuperar",url.origin);link.searchParams.set("token",token);
-      const message={
-        from:sender,to:[email],subject:"Restablecer acceso al Aula Virtual GASI",
-        text:"Si has solicitado recuperar tu acceso al Aula Virtual GASI, abre este enlace (válido durante 30 minutos):\n"+link.toString()+"\nSi no has solicitado el cambio, ignora este mensaje."
-      };
-      try{
-        const result=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+apiKey,"content-type":"application/json"},body:JSON.stringify(message),signal:AbortSignal.timeout(10000)});
-        if(!result.ok)throw new Error("email_provider_unavailable");
-      }catch{
-        await q("UPDATE aula_password_resets SET used_at=now() WHERE id=$1",[inserted[0].id]);
-        console.error("aula_recovery_delivery_failed",{provider:"resend"});
-      }
-    }
-    // Do not reveal whether a particular student email exists.
-    return json({ok:true,message:"Si existe una cuenta activa y el servicio de correo funciona, recibirá instrucciones."},202);
+    // Never send email from QA. Reset confirmation can be tested separately
+    // with a synthetic ticket inserted directly in this isolated database.
+    return json({detail:"qa_outbound_mail_disabled"},503);
   }
   if(req.method==="POST"&&path==="/auth/reset-confirm"){
     const data=await body(req),token=String(data.token||""),password=String(data.new_password||"");
@@ -808,7 +795,10 @@ async function handle(req:Request){
   }
   return json({detail:"not_found"},404);
 }
-const aula=async(req:Request,_context:Context)=>{
+const aula=async(req:Request,context:Context)=>{
+  const viewer=(context as Context & { user?: { id?: string } }).user;
+  if(context.site?.id!==QA_SITE_ID||context.site?.name!==QA_SITE_NAME)return json({detail:"not_found"},404);
+  if(typeof viewer?.id!=="string"||!viewer.id.trim())return json({detail:"not_authenticated"},401);
   try{return await handle(req);}catch(error:any){
     if(error instanceof HttpError)return json({detail:error.message},error.status);
     if(error?.code==="23505")return json({detail:"duplicate_record"},409);
