@@ -1,0 +1,33 @@
+name: GASI public production build (verification only)
+on:
+  push:
+    branches: [ 'review/gasi-public-cra-ci-20261209' ]
+permissions:
+  contents: read
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GENERATE_SOURCEMAP: 'false'
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '6863e818716ebe97cfaef643d459ebfcf42f7097'
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Exact candidate and Netlify inputs
+        run: |
+          test "$(git rev-parse HEAD)" = '6863e818716ebe97cfaef643d459ebfcf42f7097'
+          test "$(yarn --version)" = '1.22.22' || npm install --global yarn@1.22.22 --force
+          node scripts/prepare-commercial-functions.cjs
+          test "$(ls netlify/commercial-functions-build | paste -sd, -)" = 'chatbot.js,contact.js,public-lead-utils.js'
+          yarn --cwd frontend install --non-interactive --frozen-lockfile
+          yarn --cwd frontend build
+          test -s frontend/build/index.html
+          git diff --exit-code
+      - name: Public surface tests and existing non-database regression suite
+        run: node --test frontend/tests/*.test.cjs $(find netlify/tests -name '*.test.mjs' ! -name 'runtime-*' | sort)
