@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { GraduationCap, Stethoscope, LogIn } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useInternalPrototypeAuth } from '@/contexts/InternalPrototypeAuthContext';
-import { STUDENT_PORTAL_ENABLED, INTERNAL_PORTAL_ENABLED, PORTAL_HANDOFF } from '@/lib/accessAvailability';
+import { STUDENT_PORTAL_ENABLED, INTERNAL_PORTAL_ENABLED, PORTAL_HANDOFF, PRIVATE_QA_GATEWAY } from '@/lib/accessAvailability';
 
 const buttonClass = 'mt-6 inline-flex w-full items-center justify-center rounded-lg border border-[#005EB8] px-4 py-3 font-semibold text-[#005EB8] hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005EB8] focus-visible:ring-offset-2';
 
@@ -16,8 +16,8 @@ export default function AccessPortal() {
   const localStudent = STUDENT_PORTAL_ENABLED && !studentPortal;
   const localTeam = INTERNAL_PORTAL_ENABLED && !teamPortal;
 
-  if (localStudent && !loading && user) return <Navigate to="/dashboard" replace />;
-  if (localTeam && !sessionChecking && isAuthenticated && !session?.mustChangePassword) return <Navigate to="/interno/clinica" replace />;
+  if (localStudent && !PRIVATE_QA_GATEWAY && !loading && user) return <Navigate to="/dashboard" replace />;
+  if (localTeam && !PRIVATE_QA_GATEWAY && !sessionChecking && isAuthenticated && !session?.mustChangePassword) return <Navigate to="/interno/clinica" replace />;
 
   return (
     <section className="min-h-screen bg-slate-50 py-16 text-slate-900" data-testid="access-portal" aria-labelledby="access-portal-title">

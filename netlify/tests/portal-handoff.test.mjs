@@ -44,3 +44,11 @@ test('direct old links do not show a local password form when a separate portal 
   assert.match(readSource('pages/InternalAccess.jsx'), /PORTAL_HANDOFF.equipo \|\| !INTERNAL_PORTAL_ENABLED\) return <PrivateAccessUnavailable/);
   assert.doesNotMatch(readSource('components/PrivateAccessUnavailable.jsx'), /<(?:form|input)\b/);
 });
+
+test('the private QA chooser exposes only the dedicated QA Aula; commercial mode never links it', () => {
+  const qa = 'https://gasi-aula-qa.netlify.app/aula/acceso';
+  assert.deepEqual(getPortalHandoff({ student: qa, privateQa: true }), { alumnado: qa, equipo: null });
+  assert.deepEqual(getPortalHandoff({ student: qa }), { alumnado: null, equipo: null });
+  assert.deepEqual(getPortalHandoff({ student, team, privateQa: true }), { alumnado: null, equipo: null });
+  assert.match(readSource('pages/AccessPortal.jsx'), /if \(localTeam && !PRIVATE_QA_GATEWAY/);
+});

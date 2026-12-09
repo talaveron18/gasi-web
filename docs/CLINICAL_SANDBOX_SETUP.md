@@ -38,3 +38,7 @@ inicio de sesión con cuenta y permisos de GASI.
 
 La configuración comercial del directorio raíz, el Aula y MediQuote
 no se activan con esta rama.
+
+En el `/acceso` de QA aparecen los dos recorridos. **Equipo GASI** usa la API
+del mismo sitio; **Aula** apunta solo al nuevo `gasi-aula-qa`, también privado.
+Verificar y desplegar ambos QA antes de pasar este enlace de pruebas.

@@ -8,6 +8,8 @@
   NODE_VERSION = "24"
   GENERATE_SOURCEMAP = "false"
   REACT_APP_INTERNAL_PORTAL_ENABLED = "true"
+  REACT_APP_GASI_QA_PORTAL_LINKS = "true"
+  REACT_APP_GASI_STUDENT_PORTAL_URL = "https://gasi-aula-qa.netlify.app/aula/acceso"
 
 [functions]
   directory = "netlify/clinical-sandbox-functions"
