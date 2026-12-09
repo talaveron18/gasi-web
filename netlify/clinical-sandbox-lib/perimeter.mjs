@@ -28,6 +28,16 @@ export function getSandboxResponse({ site, userId, databaseUrl, databaseHost }) 
 
 export function sandboxRoute(input) {
   const url = new URL(input);
+  // Netlify redirects may retain the public URL in Request.url. That
+  // path is already specific; don't let query parameters change dispatch.
+  if (url.pathname === '/api/internal-personal-inbox' || url.pathname.startsWith('/api/internal-clinical/')) {
+    if (url.pathname.startsWith('/api/internal-clinical/')) {
+      const segments = url.pathname.slice('/api/internal-clinical/'.length).split('/');
+      if (segments.some(part => !part || !/^[a-zA-Z0-9_.-]+$/.test(part) || part === '.' || part === '..')) return null;
+    }
+    for (const key of ['qa_api', 'qa_path', 'original_path']) url.searchParams.delete(key);
+    return url;
+  }
   if (url.pathname !== '/.netlify/functions/staged-clinical') return null;
   const kind = url.searchParams.getAll('qa_api');
   const path = url.searchParams.getAll('qa_path');
