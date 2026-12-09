@@ -2,13 +2,13 @@
 // Block accidental execution of the private Aula build on the public or
 // clinical Netlify sites. SITE_ID is automatically injected by Netlify.
 // This does not deploy, authenticate users, or load any project secret.
-const PRIVATE_AULA_SITE_ID='e2536895-c721-4e27-b86f-38e3f64ed4a7';
+const {validatePilotTarget}=require('../netlify/aula/pilot-target.mjs');
 if(process.env.NETLIFY==='true'){
-  if(process.env.SITE_ID!==PRIVATE_AULA_SITE_ID||process.env.SITE_NAME!=='gasi-aula-qa'){
+  if(!validatePilotTarget({on:process.env.GASI_AULA_SYNTHETIC_PILOT_ENABLED,siteId:process.env.GASI_AULA_PILOT_SITE_ID,name:process.env.SITE_NAME,actualId:process.env.SITE_ID})){
     console.error('Refusing private Aula build: unexpected Netlify SITE_ID. Check package directory and intended project.');
     process.exit(1);
   }
-  console.log('Dedicated private Aula Netlify project verified.');
+  console.log('Dedicated synthetic Aula pilot Netlify project verified.');
 } else {
   console.log('Local private Aula build; deploy target guard applies on Netlify.');
 }

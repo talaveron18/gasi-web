@@ -2,6 +2,7 @@ import type { Context } from "@netlify/functions";
 import pg from "pg";
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
+import { validatePilotTarget, PILOT_DB, isSyntheticPilotEmail } from "../aula/pilot-target.mjs";
 import {gateUnit, canAuthor, canManageAccounts, canFinishUnit, ROLES} from "../aula/access-policy.mjs";
 import {validateBank,selectTen,makeOptionOrders,gradeWithOptionOrders,validateRubric,gradePractice} from "../aula/f3-policy.mjs";
 import {validOutcomes,validCompetencies,validResources,authorAudit} from "../aula/f5-policy.mjs";
@@ -14,27 +15,25 @@ const json=(v:any,status=200,extra:any={})=>new Response(JSON.stringify(v),{stat
 class HttpError extends Error{status:number;constructor(status:number,message:string){super(message);this.status=status;}}
 const fail=(status:number,message:string):never=>{throw new HttpError(status,message);};
 const env=(name:string)=>String((globalThis as any).Netlify?.env?.get?.(name)||process.env[name]||"");
-const QA_SITE_ID="e2536895-c721-4e27-b86f-38e3f64ed4a7";
-const QA_SITE_NAME="gasi-aula-qa";
-function qaConnectionString(raw:string,expectedHost:string):string|null{
+function pilotConnectionString(raw:string,expectedHost:string):string|null{
   try{
     const url=new URL(raw);
     if(!["postgres:","postgresql:"].includes(url.protocol)||
-       !expectedHost||url.hostname!==expectedHost||url.pathname!=="/gasi_aula_sandbox"||
+       !expectedHost||url.hostname!==expectedHost||url.pathname!=="/"+PILOT_DB||
        !url.username||!url.password||!["require","verify-ca","verify-full"].includes(url.searchParams.get("sslmode")||""))return null;
     return raw;
   }catch{return null;}
 }
 const dbCache=new Map<string,any>();
 const conn=()=>{
-  const url=qaConnectionString(env("GASI_AULA_DB_URL"),env("GASI_AULA_QA_DB_HOST"));
-  if(!url)fail(503,"aula_qa_database_not_configured");
+  const url=pilotConnectionString(env("GASI_AULA_PILOT_DB_URL"),env("GASI_AULA_PILOT_DB_HOST"));
+  if(!url)fail(503,"aula_pilot_database_not_configured");
   if(!dbCache.has(url))dbCache.set(url,{pool:new pg.Pool({connectionString:url,max:5,connectionTimeoutMillis:10000,idleTimeoutMillis:30000})});
   return dbCache.get(url);
 };
 async function q(text:string,values:any[]=[]){const db=conn(),client=await db.pool.connect();try{return (await client.query(text,values)).rows;}finally{client.release();}}
 const hash=(v:string)=>crypto.createHash("sha256").update(v).digest("hex");
-const normEmail=(v:unknown)=>{const e=String(v||"").trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)||e.length>254)fail(422,"invalid_email");return e;};
+const normEmail=(v:unknown)=>{const e=String(v||"").trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)||e.length>254||!isSyntheticPilotEmail(e))fail(422,"invalid_email");return e;};
 const string=(v:unknown,max=200)=>String(v??"").trim().slice(0,max);
 const plainUser=(u:any)=>({user_id:String(u.id),name:u.name,email:u.email,role:u.role,must_change_password:u.must_change_password===true});
 const cookie=(token:string,maxAge:number)=>COOKIE+"="+encodeURIComponent(token)+"; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age="+maxAge;
@@ -56,7 +55,7 @@ async function body(req:Request){
 async function auth(req:Request){
   const token=getCookie(req);if(!token)fail(401,"not_authenticated");
   const rows=await q("SELECT u.id,u.email,u.name,u.role,u.active,u.must_change_password FROM aula_sessions s JOIN aula_users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.revoked_at IS NULL AND s.expires_at>now() LIMIT 1",[hash(token)]);
-  if(!rows.length||!rows[0].active)fail(401,"session_expired_or_revoked");
+  if(!rows.length||!rows[0].active||!isSyntheticPilotEmail(rows[0].email))fail(401,"session_expired_or_revoked");
   return rows[0];
 }
 function requireRole(user:any,roles:string[]){if(!roles.includes(user.role))fail(403,"forbidden");}
@@ -139,11 +138,11 @@ async function handle(req:Request){
   const rewritten=url.searchParams.get("original_path");
   const path=rewritten?"/"+rewritten.replace(/^\/+/, ""):url.pathname.replace(/^\/api\/aula/,"")||"/";
   originGuard(req);
-  if(req.method==="GET"&&path==="/health"){await q("SELECT 1");return json({ok:true});}
+  if(req.method==="GET"&&path==="/health"){return json({ok:true});}
   if(req.method==="POST"&&path==="/auth/reset-request"){
-    // Never send email from QA. Reset confirmation can be tested separately
+    // Never send email from the synthetic pilot. Reset confirmation can be tested separately
     // with a synthetic ticket inserted directly in this isolated database.
-    return json({detail:"qa_outbound_mail_disabled"},503);
+    return json({detail:"pilot_outbound_mail_disabled"},503);
   }
   if(req.method==="POST"&&path==="/auth/reset-confirm"){
     const data=await body(req),token=String(data.token||""),password=String(data.new_password||"");
@@ -796,9 +795,7 @@ async function handle(req:Request){
   return json({detail:"not_found"},404);
 }
 const aula=async(req:Request,context:Context)=>{
-  const viewer=(context as Context & { user?: { id?: string } }).user;
-  if(context.site?.id!==QA_SITE_ID||context.site?.name!==QA_SITE_NAME)return json({detail:"not_found"},404);
-  if(typeof viewer?.id!=="string"||!viewer.id.trim())return json({detail:"not_authenticated"},401);
+  if(!validatePilotTarget({on:env("GASI_AULA_SYNTHETIC_PILOT_ENABLED"),siteId:env("GASI_AULA_PILOT_SITE_ID"),name:context.site?.name,actualId:context.site?.id,url:req.url}))return json({detail:"not_found"},404);
   try{return await handle(req);}catch(error:any){
     if(error instanceof HttpError)return json({detail:error.message},error.status);
     if(error?.code==="23505")return json({detail:"duplicate_record"},409);
