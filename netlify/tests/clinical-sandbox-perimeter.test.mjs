@@ -62,3 +62,14 @@ test('QA template query values are sent separately in order', () => {
  const result=bindSql(['SELECT id FROM workers WHERE id=', ' AND active=', ''],['QA-USER', true]);
  assert.deepEqual(result,{text:'SELECT id FROM workers WHERE id=$1 AND active=$2',values:['QA-USER',true]});
 });
+
+test('Netlify can pass the original public URL to the function', () => {
+  const login = sandboxRoute('https://qa.invalid/api/internal-clinical/login?qa_api=inbox&original_path=workers');
+  assert.equal(login?.pathname, '/api/internal-clinical/login');
+  assert.equal(login?.search, '');
+  const inbox = sandboxRoute('https://qa.invalid/api/internal-personal-inbox?center=QA&qa_path=login');
+  assert.equal(inbox?.pathname, '/api/internal-personal-inbox');
+  assert.equal(inbox?.search, '?center=QA');
+  assert.equal(sandboxRoute('https://qa.invalid/api/internal-clinical/%2Flogin'), null);
+  assert.equal(sandboxRoute('https://qa.invalid/api/unrelated'), null);
+});
