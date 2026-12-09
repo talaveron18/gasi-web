@@ -1,5 +1,5 @@
 import type { Config, Context } from "@netlify/functions";
-import { getDatabase } from "@netlify/database";
+import { getDatabase } from "../clinical-sandbox-lib/database.mts";
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import {appendAuditEventForTenant,validAuditChainsByTenant,restoreAuditRowsByTenant} from "./internal-audit-tenant-chain.mts";
@@ -22,7 +22,7 @@ function clinicalSurface(pathname:string){
   return CLINICAL_LOG_SURFACES.has(segment)?segment:"other";
 }
 const databaseCache=new Map<string,any>();
-function database(){const connectionString=env("NETLIFY_DB_URL"),key=connectionString||"__netlify_default__";if(!databaseCache.has(key))databaseCache.set(key,connectionString?getDatabase({connectionString}):getDatabase());return databaseCache.get(key);}
+function database(){const connectionString=env("GASI_CLINICAL_SANDBOX_DB_URL"),key=connectionString||"__netlify_default__";if(!databaseCache.has(key))databaseCache.set(key,connectionString?getDatabase({connectionString}):getDatabase());return databaseCache.get(key);}
 const b64=(v:Buffer|string)=>Buffer.from(v).toString("base64url");
 const bearer=(req:Request)=>{const value=req.headers.get("authorization")||"";return value.startsWith("Bearer ")?value.slice(7):"";};
 const profile=(w:any)=>({id:w.id,tenant_id:w.tenant_id,role:w.role,display_name:w.display_name,centers:w.centers||[],operational_state:w.active?"ACTIVE":"REVOKED",delegated_privileges:w.delegated_privileges||[],must_change_password:w.must_change_password===true});

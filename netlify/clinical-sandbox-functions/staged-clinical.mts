@@ -13,7 +13,7 @@ export default async function stagedClinic(req: Request, context: Context) {
       enabled: Netlify.env.get('GASI_CLINICAL_SANDBOX_ENABLED'),
     },
     userId: user?.id,
-    databaseUrl: Netlify.env.get('NETLIFY_DB_URL'),
+    databaseUrl: Netlify.env.get('GASI_CLINICAL_SANDBOX_DB_URL'),
     databaseHost: Netlify.env.get('GASI_CLINICAL_SANDBOX_DB_HOST'),
   });
   if (status) {

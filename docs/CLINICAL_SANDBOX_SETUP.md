@@ -14,14 +14,14 @@ inicio de sesión con cuenta y permisos de GASI.
    `clinical-sandbox` con base de repositorio vacía/raíz. Confirmar que el
    comando mostrado empieza por `node scripts/require-clinical-sandbox-site.mjs`.
 2. Crear una base PostgreSQL nueva y aislada denominada
-   `gasi_clinical_sandbox`, con TLS y migraciones clínicas del repositorio.
+   `gasi_clinical_sandbox`, con TLS y las 14 migraciones de `netlify/clinical-sandbox-migrations/`.
    No apuntar a Neon/Netlify DB de ningún producto en uso ni restaurar datos
    reales. El primer provisionado, cuenta(s) sintéticas y revisión permanecen
    fuera de CI con credenciales de producción y deben validarse antes de
    exponer un entorno de pruebas.
 3. En el proyecto aislado, definir `GASI_CLINICAL_SANDBOX_ENABLED=true`
    y `GASI_CLINICAL_SANDBOX_SITE_ID` (ID del proyecto). Para la función,
-   configurar `NETLIFY_DB_URL` de su base exclusiva, `GASI_CLINICAL_SANDBOX_DB_HOST` con el hostname exacto de ese endpoint, y secretos propios
+   configurar `GASI_CLINICAL_SANDBOX_DB_URL` de su base exclusiva, `GASI_CLINICAL_SANDBOX_DB_HOST` con el hostname exacto de ese endpoint, y secretos propios
    de sesión y recovery, nunca las claves de ningún producto en uso.
    Las variables privadas no se prefijan `REACT_APP_`.
 4. En el despliegue comprobar que solo está publicada la función

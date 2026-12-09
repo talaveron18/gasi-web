@@ -1,12 +1,12 @@
 import type { Config } from "@netlify/functions";
-import { getDatabase } from "@netlify/database";
+import { getDatabase } from "../clinical-sandbox-lib/database.mts";
 import crypto from "node:crypto";
 
 const MASTER=()=>Netlify.env.get("GASI_MASTER_ACTOR_ID")||"GASI-MASTER-01";
 const SECURITY_HEADERS={"content-type":"application/json","cache-control":"no-store","x-content-type-options":"nosniff","x-frame-options":"DENY","referrer-policy":"no-referrer","permissions-policy":"camera=(), microphone=(), geolocation=()","content-security-policy":"default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"};
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:SECURITY_HEADERS});
 const env=(name:string)=>Netlify.env.get(name)||"";
-const database=()=>{const connectionString=env("NETLIFY_DB_URL");return connectionString?getDatabase({connectionString}):getDatabase();};
+const database=()=>{const connectionString=env("GASI_CLINICAL_SANDBOX_DB_URL");return connectionString?getDatabase({connectionString}):getDatabase();};
 const bearer=(req:Request)=>{const value=req.headers.get("authorization")||"";return value.startsWith("Bearer ")?value.slice(7):"";};
 const required=(v:unknown,name:string,max:number)=>{const s=String(v||"").trim();if(!s)throw new Error(`${name}_required`);if(s.length>max)throw new Error(`${name}_too_long`);return s;};
 function secret(){const value=env("GASI_INTERNAL_SESSION_SECRET");if(Buffer.byteLength(value)<32)throw new Error("session_secret_not_configured");return value;}

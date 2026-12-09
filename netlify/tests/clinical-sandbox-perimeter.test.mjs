@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { bindSql } from '../clinical-sandbox-lib/parameterized-sql.mjs';
 import { getSandboxResponse, isClinicalSandboxSite, sandboxRoute } from '../clinical-sandbox-lib/perimeter.mjs';
 
 const id = '11111111-1111-4111-8111-111111111111';
@@ -28,12 +29,12 @@ test('no alternate database or downgrade is allowed in the sandbox', () => {
   assert.equal(getSandboxResponse({ site, userId: 'tester', databaseUrl, databaseHost }), null);
 });
 
-test('commercial and clinical deploys package disjoint endpoints', () => {
+test('standalone QA package exposes only the intended staged endpoint', () => {
   const root = readFileSync(new URL('../../netlify.toml', import.meta.url), 'utf8');
   const qa = readFileSync(new URL('../../clinical-sandbox/netlify.toml', import.meta.url), 'utf8');
   const files = readdirSync(new URL('../clinical-sandbox-functions', import.meta.url));
   const wrapper = readFileSync(new URL('../clinical-sandbox-functions/staged-clinical.mts', import.meta.url), 'utf8');
-  assert.match(root, /directory = "netlify\/commercial-functions-build"/);
+  assert.equal(root, qa);
   assert.match(qa, /directory = "netlify\/clinical-sandbox-functions"/);
   assert.deepEqual(files, ['staged-clinical.mts']);
   assert.match(wrapper, /context as Context & \{ user\?/);
@@ -49,4 +50,15 @@ test('the explicit Netlify rewrites preserve search parameters but do not forwar
   assert.equal(sandboxRoute(endpoint + '?qa_api=inbox&center=QA')?.pathname, '/api/internal-personal-inbox');
   assert.equal(sandboxRoute(endpoint + '?qa_api=clinical&qa_api=inbox&qa_path=login'), null);
   assert.equal(sandboxRoute(endpoint + '?qa_api=clinical&qa_path=foo/../login'), null);
+});
+
+test('staging does not install or auto-provision Netlify Database', () => {
+ const lockfiles = ['../../package-lock.json','../package-lock.json'].map(path=>readFileSync(new URL(path,import.meta.url),'utf8'));
+ for (const lock of lockfiles) assert.doesNotMatch(lock,/@netlify\/database/);
+ assert.equal(existsSync(new URL('../database/migrations/',import.meta.url)),false);
+ assert.ok(existsSync(new URL('../clinical-sandbox-migrations/',import.meta.url)));
+});
+test('QA template query values are sent separately in order', () => {
+ const result=bindSql(['SELECT id FROM workers WHERE id=', ' AND active=', ''],['QA-USER', true]);
+ assert.deepEqual(result,{text:'SELECT id FROM workers WHERE id=$1 AND active=$2',values:['QA-USER',true]});
 });

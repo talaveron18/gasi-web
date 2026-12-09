@@ -1,5 +1,5 @@
 import type { Context } from "@netlify/functions";
-import { getDatabase } from "@netlify/database";
+import { getDatabase } from "../clinical-sandbox-lib/database.mts";
 import crypto from "node:crypto";
 import internalClinical from "./internal-clinical.mts";
 
@@ -21,7 +21,7 @@ function decode(token:string){
  if(typeof p.sub!=="string"||!p.sub||typeof p.tenant_id!=="string"||!p.tenant_id||typeof p.sid!=="string"||!p.sid||!Number.isSafeInteger(Number(p.iat))||!Number.isSafeInteger(Number(p.exp))||!Number.isSafeInteger(Number(p.av))||Number(p.av)<1||Number(p.exp)<=Number(p.iat)||Date.now()>=Number(p.exp)*1000)throw new Error("session_expired_or_revoked");
  return p;
 }
-function database(){const connectionString=env("NETLIFY_DB_URL");return connectionString?getDatabase({connectionString}):getDatabase();}
+function database(){const connectionString=env("GASI_CLINICAL_SANDBOX_DB_URL");return connectionString?getDatabase({connectionString}):getDatabase();}
 async function tenantBoundSession(req:Request){
  const token=bearer(req);if(!token)throw new Error("missing_session");
  const p=decode(token);const db=database();
